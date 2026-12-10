@@ -6,7 +6,7 @@
 
 The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.
 
-文本取自 eBible.org 的 `cmncbs`（2026-11 版的逐节文本），合并经节的范围取自同一版本的 USFM 文件。
+文本取自 eBible.org 的 `cmncbs`，合并经节的范围取自同一版本的 USFM 文件。
 
 ```
 Biblica® 圣经当代译本™开放资源

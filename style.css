@@ -2,7 +2,8 @@
 :root {
   --cream: #fcf5e3; --paper: #faf2e0; --side: #ccb38c; --ink: #3d291a; --muted: #8c7861;
   --red: #b8211f; --gold: #ffd16b; --line: rgba(61, 41, 26, .16);
-  --sans: -apple-system, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  /* Latin and Vietnamese first; the Chinese pages put their own fonts first (a CJK font draws Vietnamese marks badly). */
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
   --kai: "Kaiti SC", "STKaiti", "KaiTi", "LXGW WenKai", serif;
 }
 * { box-sizing: border-box; }
@@ -38,6 +39,11 @@ pre code { background: none; padding: 0; }
 blockquote { margin: 0 0 14px; padding: 2px 16px; border-left: 3px solid var(--gold); color: var(--muted); }
 small, .muted { color: var(--muted); }
 [lang="en"] { font-family: var(--sans); }
+html:lang(zh-Hans) { --sans: -apple-system, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif; }
+html:lang(zh-Hant) { --sans: -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --kai: "Kaiti TC", "BiauKai", "DFKai-SB", "Kaiti SC", serif; }
+:lang(zh-Hans) { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif; }
+:lang(zh-Hant) { font-family: -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
 
 /* paper tiles: a face with a darker side under it */
 .game, .cards a, .notice, .hero { background: var(--paper); border: 1px solid var(--line); border-radius: 16px;
@@ -92,3 +98,15 @@ footer p { margin: 0 0 4px; }
   table.data td { border: none; border-top: 1px solid var(--line); }
   table.data td::before { content: attr(data-h); display: block; font-size: 12px; color: var(--muted); }
 }
+
+/* languages: the switcher in the header, the chooser list, headings in Latin scripts */
+header nav.langs { flex-basis: 100%; font-size: 13px; gap: 2px 12px; }
+header nav.langs a { color: var(--muted); }
+header nav.langs a.here { color: var(--red); font-weight: 600; }
+.langs-list { grid-template-columns: repeat(4, 1fr); }
+.langs-list a { text-align: center; font-size: 19px; }
+html:not(:lang(zh)) h1, html:not(:lang(zh)) h2, html:not(:lang(zh)) h3, html:not(:lang(zh)) .verse:not([lang]),
+html:not(:lang(zh)) .game strong, html:not(:lang(zh)) .cards a strong {
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif; }
+section.policy { margin-bottom: 24px; }
+@media (max-width: 680px) { .langs-list { grid-template-columns: repeat(2, 1fr); } }
