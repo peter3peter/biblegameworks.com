@@ -39,6 +39,7 @@ pre code { background: none; padding: 0; }
 blockquote { margin: 0 0 14px; padding: 2px 16px; border-left: 3px solid var(--gold); color: var(--muted); }
 small, .muted { color: var(--muted); }
 [lang="en"] { font-family: var(--sans); }
+[lang="vi"] { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }   /* PingFang misplaces its marks */
 html:lang(zh-Hans) { --sans: -apple-system, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif; }
 html:lang(zh-Hant) { --sans: -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
   --kai: "Kaiti TC", "BiauKai", "DFKai-SB", "Kaiti SC", serif; }
@@ -108,7 +109,73 @@ header nav.langs a.here { color: var(--red); font-weight: 600; }
 .langs-list { grid-template-columns: repeat(4, 1fr); }
 .langs-list a { text-align: center; font-size: 19px; }
 html:not(:lang(zh)) h1, html:not(:lang(zh)) h2, html:not(:lang(zh)) h3, html:not(:lang(zh)) .verse:not([lang]),
-html:not(:lang(zh)) .game strong, html:not(:lang(zh)) .cards a strong {
+html:not(:lang(zh)) .game strong, html:not(:lang(zh)) .cards a strong, html:not(:lang(zh)) .story-cards strong,
+html:not(:lang(zh)) .verse-card p, html:not(:lang(zh)) .q .phrase {
   font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif; }
 section.policy { margin-bottom: 24px; }
 @media (max-width: 680px) { .langs-list { grid-template-columns: repeat(2, 1fr); } }
+
+/* the story pages, the quizzes and the theme pages (stories.py) */
+.sub { color: var(--muted); margin: -12px 0 16px; }
+nav.crumb a { color: var(--muted); }
+.scene { display: block; width: 100%; border-radius: 14px; box-shadow: 0 6px 0 var(--side), 0 0 0 1px var(--line); margin: 8px 0 20px; }
+blockquote cite { display: block; font-style: normal; font-size: 15px; }
+.verse-card { background: var(--paper); border: 1px solid var(--line); border-left: 5px solid var(--gold); border-radius: 12px; padding: 16px 20px; margin: 18px 0; color: var(--ink); }
+.verse-card p { font: 21px/1.6 var(--kai); margin: 0 0 6px; }
+.verse-card cite { color: var(--muted); }
+.bubble { margin: 0 0 18px; }
+.bubble h3 { margin: 18px 0 4px; }
+.bubble p { margin-bottom: 8px; }
+.bubble blockquote { color: var(--ink); }
+.bubble cite, .q button small, .story-cards .v small { color: var(--muted); white-space: nowrap; }
+.story-cards { list-style: none; padding: 0; margin: 14px 0 26px; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px 14px; }
+.story-cards.told { grid-template-columns: repeat(2, 1fr); }
+.story-cards li { margin: 0; }
+.story-cards a { display: block; height: 100%; padding: 0 0 12px; overflow: hidden; background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: 0 5px 0 var(--side); color: var(--ink); text-decoration: none; }
+.story-cards a:hover { transform: translateY(2px); box-shadow: 0 3px 0 var(--side); }
+.story-cards img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.story-cards strong { display: block; padding: 10px 12px 0; font: 600 17px/1.35 var(--kai); color: var(--red); }
+.story-cards a > small { display: block; padding: 2px 12px 0; }
+.story-cards .v { display: block; padding: 8px 12px 0; font-size: 15px; line-height: 1.55; }
+.q { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 6px 0 var(--side); padding: 16px 18px; margin: 0 0 22px; }
+.q .phrase { font: 600 20px/1.5 var(--kai); color: var(--red); margin: 0 0 12px; }
+.q button { display: block; width: 100%; text-align: start; font: inherit; line-height: 1.55; color: var(--ink); background: var(--cream); border: 1px solid var(--side);
+  border-radius: 12px; padding: 10px 14px; margin: 0 0 10px; cursor: pointer; }
+.q button:hover { border-color: var(--red); }
+.q button:focus-visible, .stores a:focus-visible, .story-cards a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.q button.ok { background: #dcedc8; border-color: #6b9a3f; }
+.q button.no { background: #f6dcd6; border-color: #c9735f; color: #7a5a4e; }
+.q.done button:not(.ok):not(.go) { cursor: default; opacity: .75; }
+.q .say { margin: 2px 0 0; }
+.q .say:empty { display: none; }
+.q .count { color: var(--muted); margin: 0 0 8px; }
+#vq { min-height: 120px; margin: 18px 0 30px; }
+#vq .opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 12px; }
+#vq .phrase { font-size: 22px; color: var(--ink); }
+.levels { display: flex; flex-wrap: wrap; gap: 14px; }
+button.go, .q button.go { display: inline-block; width: auto; background: var(--gold); border: 0; border-radius: 14px; box-shadow: 0 5px 0 #d9a648; padding: 10px 22px;
+  font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; margin: 8px 0 8px; opacity: 1; }
+button.go:hover { transform: translateY(2px); box-shadow: 0 3px 0 #d9a648; }
+.verses summary { font-size: 19px; }
+.verses ul { padding: 0; list-style: none; }
+.verses li { border-bottom: 1px solid var(--line); padding: 8px 0; }
+.verses li p { margin: 0 0 2px; }
+summary { cursor: pointer; color: var(--red); margin: 0 0 12px; }
+.video video { width: 100%; height: auto; border-radius: 12px; }
+:lang(zh) .story-cards em { font-style: normal; }
+.play { display: flex; gap: 20px; align-items: flex-start; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 6px 0 var(--side); padding: 18px 22px 8px; margin: 34px 0 24px; }
+.play h2 { margin-top: 0; }
+.play .stores { margin-bottom: 14px; }
+.pn { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; margin: 22px 0; }
+.pn a { text-decoration: none; }
+.pn a:last-child { text-align: end; }
+.pn small { display: block; }
+.credit { font-size: 14px; }
+.credit a { color: var(--muted); }
+footer p { margin: 0 0 6px; }
+@media (max-width: 640px) {
+  .story-cards { grid-template-columns: repeat(2, 1fr); }
+  .story-cards.told, #vq .opts { grid-template-columns: 1fr; }
+  .play { flex-direction: column; gap: 10px; }
+}
