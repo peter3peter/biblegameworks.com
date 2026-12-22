@@ -43,6 +43,9 @@ small, .muted { color: var(--muted); }
 html:lang(zh-Hans) { --sans: -apple-system, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif; }
 html:lang(zh-Hant) { --sans: -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
   --kai: "Kaiti TC", "BiauKai", "DFKai-SB", "Kaiti SC", serif; }
+html:lang(ja) { --sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif;
+  --kai: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; }
+:lang(ja) { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif; }
 :lang(zh-Hans) { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif; }
 :lang(zh-Hant) { font-family: -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
 
@@ -108,9 +111,9 @@ header nav.langs a { color: var(--muted); }
 header nav.langs a.here { color: var(--red); font-weight: 600; }
 .langs-list { grid-template-columns: repeat(4, 1fr); }
 .langs-list a { text-align: center; font-size: 19px; }
-html:not(:lang(zh)) h1, html:not(:lang(zh)) h2, html:not(:lang(zh)) h3, html:not(:lang(zh)) .verse:not([lang]),
-html:not(:lang(zh)) .game strong, html:not(:lang(zh)) .cards a strong, html:not(:lang(zh)) .story-cards strong,
-html:not(:lang(zh)) .verse-card p, html:not(:lang(zh)) .q .phrase {
+html:not(:lang(zh)):not(:lang(ja)) h1, html:not(:lang(zh)):not(:lang(ja)) h2, html:not(:lang(zh)):not(:lang(ja)) h3, html:not(:lang(zh)):not(:lang(ja)) .verse:not([lang]),
+html:not(:lang(zh)):not(:lang(ja)) .game strong, html:not(:lang(zh)):not(:lang(ja)) .cards a strong, html:not(:lang(zh)):not(:lang(ja)) .story-cards strong,
+html:not(:lang(zh)):not(:lang(ja)) .verse-card p, html:not(:lang(zh)):not(:lang(ja)) .q .phrase {
   font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif; }
 section.policy { margin-bottom: 24px; }
 @media (max-width: 680px) { .langs-list { grid-template-columns: repeat(2, 1fr); } }
