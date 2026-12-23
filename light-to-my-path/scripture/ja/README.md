@@ -16,7 +16,9 @@ The text is the Kougo-yaku of 1954 (New Testament) and 1955 (Old Testament), com
 
 ## Licence
 
-The translation is in the public domain, and so is the text in these files.
+The Japan Bible Society states that copyright protection of the 1955 Kougo-yaku has ended in Japan, while the moral rights in it remain, so the text may not be altered. Copyright terms differ between countries: the society confirmed by email in December 2026 that this game may use the text without charge in every country, unaltered and credited as above. We grant no licence of our own for the text in these files; to use it elsewhere, please check the Japan Bible Society's terms.
+
+日本聖書協会によれば、1955年版口語訳の著作権の保護期間は日本では終了していますが、著作者人格権があるため、本文を変えることはできません。著作権の保護期間は国によって異なります。このゲームでの使用については、2026年12月に日本聖書協会からメールで、各国で無料で使用して差し支えないとの確認をいただき、本文を一字も変えず、上記の出所を明示して使用しています。これらのファイルの本文について、私たちが独自に使用を許諾することはありません。ほかで使用する場合は、日本聖書協会の規定をご確認ください。
 
 ## Our changes
 
