@@ -58,6 +58,7 @@ html:lang(ja) { --sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans
 .game strong { font: 600 24px var(--kai); color: var(--red); }
 .game em { color: var(--muted); }
 .game:hover { transform: translateY(2px); box-shadow: 0 4px 0 var(--side); }
+.game.story-card img { border-radius: 12px; width: 200px; height: auto; }   /* 主日学故事: a 4:3 picture, not an app icon */
 .hero { display: flex; gap: 22px; align-items: center; padding: 18px 22px; margin-bottom: 16px; }
 .verse { font: 22px/1.6 var(--kai); margin: 0 0 8px; }
 .verse[lang="en"] { font: italic 17px/1.6 Georgia, serif; }
