@@ -115,5 +115,19 @@ button { font: inherit; color: inherit; }
 #ark.floating { animation: float 2.4s ease-in-out infinite alternate; transform-box: view-box; transform-origin: 1250px 620px; }
 @keyframes float { from { transform: translateY(-6px) rotate(-1.4deg); } to { transform: translateY(8px) rotate(1.4deg); } }
 .actor .wing { transform-box: fill-box; transform-origin: 50% 100%; }
+/* a picture instead of a drawing (one piece): it sways as it walks, tips its head forward, shakes, droops, glides */
+.actor .sprite { transform-box: fill-box; transform-origin: 50% 100%; }
+.actor.walking .sprite { animation: sway .34s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+.actor.nod .sprite { animation: tip .3s ease-in-out 2 alternate; }
+@keyframes tip { to { transform: rotate(5deg); } }
+.actor.shake .sprite { animation: wobble .22s ease-in-out 5 alternate; }
+@keyframes wobble { from { transform: translateX(-5px) rotate(-3deg); } to { transform: translateX(5px) rotate(3deg); } }
+.actor.munch .sprite { animation: chew .17s ease-in-out 6 alternate; }
+@keyframes chew { to { transform: rotate(6deg) translateY(3px); } }
+.actor.droop .sprite { animation: slump 1.6s ease-in-out; }
+@keyframes slump { 25%, 80% { transform: rotate(5deg) scaleY(.93); } }
+.actor.flying .sprite { animation: glide .45s ease-in-out infinite alternate; }
+@keyframes glide { from { transform: translateY(-6px) rotate(-3deg); } to { transform: translateY(6px) rotate(3deg); } }
 .actor.flying .wing { animation: flap .2s ease-in-out infinite alternate; }
 @keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(-.75); } }

@@ -1,4 +1,6 @@
-// 挪亚方舟的场景和动画（剪纸风格，全部用 SVG 代码画，没有图片文件）。造方舟 → 动物进方舟（每局随机几种动物、几种问法）→ 关门 → 四十天大雨 → 停在山上 → 鸽子 → 彩虹。
+window.SCENE_IMG = {"ark":[1400,621],"ark_door":[150,260],"bear":[720,435],"bg_land":[1600,900],"camel":[720,593],"chicken":[720,657],"cow":[720,513],"deer":[698,720],"dog":[720,537],"donkey":[720,677],"dove":[720,675],"dove_leaf":[720,537],"eagle":[720,493],"elephant":[720,505],"f_banana":[480,375],"f_bone":[480,327],"f_bug":[480,335],"f_carrot":[477,480],"f_fish":[480,219],"f_grain":[360,480],"f_hay":[480,268],"f_leaves":[480,322],"f_meat":[480,345],"fox":[720,476],"frog":[720,602],"giraffe":[454,720],"goat":[720,638],"h_desert":[480,320],"h_farm":[480,320],"h_forest":[480,320],"h_ice":[480,320],"h_pond":[480,320],"h_savanna":[480,320],"h_sea":[480,320],"horse":[720,538],"ice":[480,478],"light":[480,479],"lion":[720,513],"lioness":[720,478],"moon":[433,480],"mountain":[480,311],"mountain_top":[1200,409],"mouse":[720,361],"noah":[424,720],"penguin":[397,720],"rabbit":[678,720],"rainbow":[480,241],"raven":[720,532],"rhino":[720,473],"seabed":[480,480],"sheep":[720,557],"star":[480,469],"stone":[480,353],"tiger":[720,470],"wood":[480,206],"zebra":[720,625]};
+// 挪亚方舟的场景和动画。图是 codex 画的（games/noah/img/*.webp，2026-12-23 用户定的这一版；art/convert.py 从草稿转来），
+// 没有图的（日历、雨、水、彩虹、光）仍用 SVG 代码画；ART 里的画法也留着，图缺了就用它。造方舟 → 动物进方舟（每局随机几种动物、几种问法）→ 关门 → 四十天大雨 → 停在山上 → 鸽子 → 彩虹。
 // engine/game.js 调用 window.SCENE：
 //   SCENE.svg              整个场景（1600×900）
 //   SCENE.icon(name)       选项卡上的小图
@@ -286,12 +288,41 @@
       `<ellipse cx="132" cy="-204" rx="13" ry="12" fill="${zebra ? '#333' : donkey ? '#e6e1da' : '#7a4a22'}" ${S}/>${eye(108, -216)}</g></g>`;
   }
 
-  const draw = name => ART[name].draw();
-  const ICON = name => { const [x, y, w, h] = ART[name].box; return `<svg viewBox="${x} ${y} ${w} ${h}" aria-hidden="true">${SCENE_DEFS}${draw(name)}</svg>`; };
+  // ---------------------------------------------------------------- pictures
+  // The codex drafts (2026-12-23), as games/noah/img/<name>.webp; tools/build.py writes their sizes into window.SCENE_IMG.
+  // A picture takes the place of the drawing: as big as fits in the drawing's box, centred, standing on y = 0, facing right.
+  // Whatever has no picture (the calendars) is still drawn here.
+  const IMGDIR = '/img/classroom/noah/', IMG = window.SCENE_IMG || {};
+  const ALIAS = { lion_m: 'lion', desert: 'h_desert' };
+  const pic = name => { const n = ALIAS[name] || name; return IMG[n] ? n : null; };
+  const ROUND = new Set(['h_savanna', 'h_desert', 'h_forest', 'h_ice', 'h_pond', 'h_farm', 'h_sea', 'seabed']);   // pictures of places: rounded corners
+  function rect(name, file = pic(name)) {
+    const [iw, ih] = IMG[file], [bx, by, bw] = ART[name].box, bh = -by;
+    const k = Math.min(bw / iw, bh / ih), w = iw * k, h = ih * k;
+    return [bx + (bw - w) / 2, -h + 2, w, h];
+  }
+  function image(name, file = pic(name)) {
+    const [x, y, w, h] = rect(name, file);
+    return `<image href="${IMGDIR}${file}.webp" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="none"` +
+      (ROUND.has(file) ? ' style="clip-path: inset(0 round 7%)"' : '') + '/>';
+  }
+  // where the head is on each picture (share of its width and height, facing right): the food goes there, the thought bubble starts there
+  const HEAD = { lion: [.86, .25], lioness: [.88, .2], elephant: [.84, .3], giraffe: [.86, .08], camel: [.88, .1], penguin: [.7, .15],
+    zebra: [.88, .12], horse: [.88, .12], sheep: [.86, .25], bear: [.9, .25], cow: [.9, .25], donkey: [.86, .14], goat: [.86, .16],
+    deer: [.84, .34], rabbit: [.78, .32], frog: [.8, .22], dog: [.9, .2], fox: [.9, .3], chicken: [.85, .2], noah: [.62, .16] };
+
+  const draw = name => pic(name) ? `<g class="bob"><g class="sprite">${image(name)}</g></g>` : ART[name].draw();
+  const ICON = name => {
+    if (pic(name)) { const [x, y, w, h] = rect(name); return `<svg viewBox="${x} ${y} ${w} ${h}" aria-hidden="true">${image(name)}</svg>`; }
+    const [x, y, w, h] = ART[name].box; return `<svg viewBox="${x} ${y} ${w} ${h}" aria-hidden="true">${SCENE_DEFS}${draw(name)}</svg>`;
+  };
+  Object.keys(IMG).forEach(n => { const i = new Image(); i.src = `${IMGDIR}${n}.webp`; });    // load them all before the class needs them
 
   // ---------------------------------------------------------------- the scene
   const SCENE_DEFS = `<defs><radialGradient id="glow"><stop offset="0" stop-color="#fffbe0" stop-opacity="1"/><stop offset="1" stop-color="#ffe58a" stop-opacity="0"/></radialGradient></defs>`;
-  const HULL = 'M930 520 L1570 520 L1505 668 Q1250 694 995 668 Z';
+  // the ark picture (1400×621) in the scene; its door (cut out as ark_door) and the six windows, in the picture's pixels
+  const ARK = { x: 885, y: 395, k: .5, w: 700, h: 310.5, bottom: 706 }, WINS = [283, 454, 623, 792, 962, 1132];
+  const DOOR = { x: 1006, y: 690 };      // where the animals go in and come out, in the scene
   const cloud = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">` + [[0, 0, 60], [60, -24, 70], [130, 0, 58], [70, 24, 56], [-50, 18, 44], [180, 22, 44]].map(([cx, cy, r]) =>
     `<circle cx="${cx}" cy="${cy}" r="${r}"/>`).join('') + '</g>';
   const RAINBOW = ['#e2483d', '#f39a2b', '#f4d03f', '#5fb04a', '#3a86d6', '#7b4fc0'];
@@ -300,40 +331,33 @@
 <radialGradient id="glow"><stop offset="0" stop-color="#fffbe0" stop-opacity="1"/><stop offset="1" stop-color="#ffe58a" stop-opacity="0"/></radialGradient>
 <radialGradient id="winglow"><stop offset="0" stop-color="#fff1b0" stop-opacity=".9"/><stop offset="1" stop-color="#ffd56b" stop-opacity="0"/></radialGradient>
 <linearGradient id="beamg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe6" stop-opacity="0"/><stop offset=".5" stop-color="#fffbe6" stop-opacity=".75"/><stop offset="1" stop-color="#fff3b0" stop-opacity=".9"/></linearGradient>
-<clipPath id="hullclip"><path d="${HULL}"/></clipPath></defs>
-<rect width="1600" height="900" fill="url(#sky)"/>
+<clipPath id="arkclip"><rect id="arkcut" x="${ARK.x - 40}" y="0" width="${ARK.w + 80}" height="1000"/></clipPath>
+<linearGradient id="fadeup" gradientUnits="userSpaceOnUse" x1="0" y1="470" x2="0" y2="560"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+<mask id="behindhills"><rect width="1600" height="900" fill="url(#fadeup)"/></mask></defs>
+<image href="${IMGDIR}bg_land.webp" width="1600" height="900" preserveAspectRatio="xMidYMid slice"/>
 <g id="sun"><circle cx="1380" cy="130" r="110" fill="url(#glow)"/><circle cx="1380" cy="130" r="58" fill="#ffe27a"/></g>
-<g id="rainbow" opacity=".9">${RAINBOW.map((c, k) => { const r = 700 - k * 30; return `<path class="arc" d="M${800 - r} 860 A${r} ${r} 0 0 1 ${800 + r} 860" fill="none" stroke="${c}" stroke-width="30"/>`; }).join('')}</g>
-<path id="hills" d="M0 640 Q260 520 560 610 T1120 590 T1600 600 V900 H0 Z" fill="#b9dd98"/>
+<g id="rainbow" opacity=".9" mask="url(#behindhills)">${RAINBOW.map((c, k) => { const r = 700 - k * 30; return `<path class="arc" d="M${800 - r} 860 A${r} ${r} 0 0 1 ${800 + r} 860" fill="none" stroke="${c}" stroke-width="30"/>`; }).join('')}</g>
+<g id="hills"></g>
 <g id="clouds" fill="#dfe5ec">${cloud(80, 120, 1.2)}${cloud(520, 80, 1)}${cloud(900, 150, 1.3)}${cloud(1300, 90, 1.1)}${cloud(300, 220, .9)}${cloud(1150, 230, .8)}</g>
 <rect id="gloom" width="1600" height="900" fill="#1e2640" opacity="0"/>
-<g id="mountain" opacity="0"><path d="M780 900 L950 676 L1580 676 L1740 900 Z" fill="#6f8c5b" stroke="#3f5a34" stroke-width="6" stroke-linejoin="round"/>
- <path d="M880 790 L960 720 M1620 760 L1680 840 M1120 730 L1200 706 M1380 740 L1440 716" stroke="#55703f" stroke-width="7" stroke-linecap="round"/></g>
-<g id="land"><path d="M0 700 Q420 664 820 694 T1600 688 V900 H0 Z" fill="#8cc46d" stroke="#5f9a47" stroke-width="5"/>
- <path d="M0 760 Q500 740 1000 770 T1600 760" fill="none" stroke="#79b25a" stroke-width="6"/></g>
+<g id="mountain" opacity="0"><image href="${IMGDIR}mountain_top.webp" x="${ARK.x + ARK.w / 2 - 560}" y="${ARK.bottom - 18}" width="1120" height="${1120 * 409 / 1200}"/></g>
+<g id="land"></g>
 <g id="arkpos"><g id="ark">
- <g id="frame" fill="none" stroke="#7a4f2a" stroke-width="11" stroke-linecap="round">
-  <path d="M930 520 L1570 520"/><path d="M995 668 Q1250 694 1505 668"/>
-  ${[1000, 1090, 1180, 1270, 1360, 1450, 1530].map(x => `<path d="M${x} 520 Q${x - 6} 600 ${x + (x < 1250 ? 18 : -18)} 676"/>`).join('')}
- </g>
- <g id="hull" clip-path="url(#hullclip)">${[0, 1, 2, 3, 4, 5].map(k =>
-   `<g class="plank" id="p${k}"><rect x="900" y="${520 + k * 30}" width="700" height="31" fill="${k % 2 ? '#a8723f' : '#96642f'}"/><path d="M920 ${535 + k * 30} H1600" stroke="#6e4520" stroke-width="3" stroke-dasharray="90 40"/></g>`).join('')}</g>
- <g id="hullparts"><path d="${HULL}" fill="none" stroke="#4e3218" stroke-width="7"/><rect x="1010" y="558" width="66" height="102" rx="6" fill="#3a2312"/></g>
- <g id="cabin"><rect x="1040" y="405" width="420" height="117" fill="#b5814a" stroke="#4e3218" stroke-width="7"/>
-  <path d="M1040 440 H1460 M1040 475 H1460" stroke="#8f6131" stroke-width="3"/>
-  <polygon points="1012,410 1250,326 1488,410" fill="#8a5a2e" stroke="#4e3218" stroke-width="7" stroke-linejoin="round"/>
-  ${[0, 1, 2, 3, 4, 5].map(k => `<g class="win" id="w${k}"><circle cx="${1085 + k * 66}" cy="${458}" r="36" fill="url(#winglow)" class="halo"/><rect x="${1063 + k * 66}" y="440" width="44" height="36" rx="5" fill="#4d3220" stroke="#4e3218" stroke-width="5" class="pane"/></g>`).join('')}
- </g>
- <g id="ramp"><polygon points="690,694 1012,654 1012,668 690,708" fill="#9a6a3a" stroke="#4e3218" stroke-width="5" stroke-linejoin="round"/>
-  ${[0, 1, 2, 3, 4, 5, 6].map(k => { const x = 730 + k * 42, y = 690 - (x - 690) * 40 / 322; return `<line x1="${x}" y1="${y - 1}" x2="${x}" y2="${y + 13}" stroke="#6e4520" stroke-width="5"/>`; }).join('')}</g>
- <g id="door"><rect x="1010" y="558" width="66" height="102" rx="6" fill="#b07a42" stroke="#4e3218" stroke-width="6"/><path d="M1032 562 V656 M1054 562 V656" stroke="#8f6131" stroke-width="4"/></g>
+ <g id="arkghost" opacity=".3" style="filter: grayscale(1) brightness(1.2)"><image href="${IMGDIR}ark.webp" x="${ARK.x}" y="${ARK.y}" width="${ARK.w}" height="${ARK.h}"/></g>
+ <g id="arkbuilt" clip-path="url(#arkclip)"><g transform="translate(${ARK.x} ${ARK.y}) scale(${ARK.k})">
+  <image href="${IMGDIR}ark.webp" width="1400" height="621"/>
+  ${WINS.map(c => `<g class="win"><circle cx="${c}" cy="213" r="74" fill="url(#winglow)" class="halo"/><rect x="${c - 33}" y="178" width="66" height="70" rx="6" fill="transparent" class="pane"/></g>`).join('')}
+  <path id="doorway" d="M174 590 V412 A69 69 0 0 1 312 412 V590 Z" fill="#26150a"/>
+  <g id="door"><image href="${IMGDIR}ark_door.webp" x="168" y="334" width="150" height="260"/></g>
+ </g></g>
+ <g id="ramp"></g>
 </g></g>
 <g id="actors"></g>
 <g id="front"></g>
 <g id="water" transform="translate(0 1000)"><g class="waves">
  <path d="M-400 0 ${'q100 -26 200 0 t200 0 '.repeat(12)}V1000 H-400 Z" fill="#3b7cc2" fill-opacity=".94" stroke="#1f5a99" stroke-width="5"/>
  <path d="M-300 34 ${'q100 -16 200 0 t200 0 '.repeat(12)}" fill="none" stroke="#9cc9f0" stroke-width="6" opacity=".6"/></g></g>
-<polygon id="beam" points="1180,-40 1320,-40 1110,660 980,660" fill="url(#beamg)" opacity="0"/>
+<polygon id="beam" points="1150,-40 1290,-40 1062,692 948,692" fill="url(#beamg)" opacity="0"/>
 <g id="rain" opacity="0">${Array.from({ length: 110 }, (_, k) => {
   const x = (k * 151) % 1640 - 20, d = ((k * 37) % 100) / 100;
   return `<line x1="${x}" y1="-40" x2="${x - 10}" y2="0" stroke="#d7e8ff" stroke-width="4" stroke-linecap="round" style="animation-delay:-${d}s"/>`;
@@ -386,8 +410,11 @@
     async act(cls, ms) { this.el.classList.add(cls); await wait(ms); this.el.classList.remove(cls); }
     async hop(h, ms) { const y0 = this.y; await tween(ms, t => { this.y = y0 - Math.sin(t * Math.PI) * h; this.place(); }, t => t); this.y = y0; this.place(); }
     head() {                        // the middle of the head, in the scene
-      const b = this.el.querySelector('.head').getBBox();
-      return [this.x + this.dir * (b.x + b.width / 2) * this.s, this.y + (b.y + b.height / 2) * this.s];
+      const h = this.el.querySelector('.head');
+      let cx, cy;
+      if (h) { const b = h.getBBox(); cx = b.x + b.width / 2; cy = b.y + b.height / 2; }
+      else { const b = this.el.querySelector('image').getBBox(), [fx, fy] = HEAD[this.name] || [.85, .22]; cx = b.x + b.width * fx; cy = b.y + b.height * fy; }
+      return [this.x + this.dir * cx * this.s, this.y + cy * this.s];
     }
     remove() { this.el.remove(); }
   }
@@ -417,17 +444,19 @@
       $('clouds').setAttribute('transform', `translate(${lerp(-260, 60, v)} ${lerp(-40, 30, v)})`);
       $('clouds').setAttribute('fill', `rgb(${lerp(223, 96, v)},${lerp(229, 104, v)},${lerp(236, 122, v)})`);
       $('gloom').setAttribute('opacity', v * .38); $('sun').setAttribute('opacity', 1 - v * .8);
+      $('clouds').setAttribute('opacity', Math.min(1, v * 2.5));     // the background has its own fair-weather clouds; these are the storm
     });
   }
   const show = (id, on) => $(id).setAttribute('opacity', typeof on === 'number' ? on : on ? 1 : 0);
-  function doorOpen(s) { $('door').setAttribute('transform', `translate(1010 0) scale(${s} 1) translate(-1010 0)`); }
-  function built(on) {
-    document.querySelectorAll('#hull .plank').forEach(p => { p.setAttribute('transform', on ? '' : 'translate(-1300 -120)'); p.setAttribute('opacity', on ? 1 : 0); });
-    ['hullparts', 'cabin', 'ramp', 'door'].forEach(id => show(id, on));
+  function doorOpen(s) {      // 1 shut; below 0 swung open to the left (the hinge is the door's left edge)
+    $('door').setAttribute('transform', `translate(174 0) scale(${s} 1) translate(-174 0)`); show('doorway', s < .98);
   }
-  function windows(n) { document.querySelectorAll('#cabin .win').forEach((w, k) => w.classList.toggle('lit', k < n)); }
+  function built(p) {        // 0 only the faint outline of the ark, 1 built; in between it rises from the keel
+    $('arkcut').setAttribute('y', ARK.bottom - (ARK.bottom - ARK.y + 8) * p); show('arkghost', p < 1 ? .3 : 0);
+  }
+  function windows(n) { document.querySelectorAll('#ark .win').forEach((w, k) => w.classList.toggle('lit', k < n)); }
   function rain(on) { $('rain').classList.toggle('on', on); show('rain', on); }
-  const FLOAT = -150, REST = -90, HIGH = 520, LOW = 700;   // ark when floating / resting on the mountain; water high / gone down
+  const FLOAT = -232, REST = -90, HIGH = 440, LOW = 700;   // ark when floating / resting on the mountain; water high (over every hill) / gone down
   function mountainAt(y) { $('mountain').setAttribute('transform', `translate(0 ${y})`); }
   function setWater(y) { $('water').setAttribute('transform', `translate(0 ${y})`); }
   function arkAt(y, r = 0) { $('arkpos').setAttribute('transform', `translate(0 ${y}) rotate(${r} 1250 600)`); }
@@ -492,18 +521,18 @@
       clear(); rounds = R;
       const r = R[i] || {}, k = r.kind, at = kind => R.findIndex(x => x.kind === kind);
       const door = at('door'), flood = k === 'mountain' || k === 'dove', after = door >= 0 && i > door;
-      built(i > 0 || k !== 'build');
+      built(i > 0 || k !== 'build' ? 1 : 0);
       windows(after ? 99 : R.slice(0, i).filter(x => x.kind === 'animal').length);   // a window lights up for each pair
-      doorOpen(after ? 1 : -0.85); if (after) show('ramp', 0);
+      doorOpen(after ? 1 : -0.85);
       show('hills', !flood); show('land', !flood); show('mountain', flood || k === 'rainbow');
       setWater(k === 'mountain' ? HIGH : k === 'dove' ? LOW : 1000); mountainAt(flood ? REST : 0);
       arkAt(k === 'mountain' ? FLOAT : k === 'dove' ? REST : 0); floating(k === 'mountain');
       rain(k === 'rain'); sfx('rain', k === 'rain');
       rainbowAt(0); show('beam', 0); days('');
-      $('sun').removeAttribute('transform'); $('cabin').setAttribute('transform', ''); $('frame').setAttribute('transform', '');
+      $('sun').removeAttribute('transform'); $('arkghost').setAttribute('transform', '');
       const sky = { rain: 1, mountain: .72, dove: .5, rainbow: .38 }[k];
       setClouds(sky !== undefined ? sky : Math.min(.85, i / Math.max(1, door) * .85), 1);
-      if (!after) { noah = new Actor('noah', 640, 694, .9, -1, 'front'); if (k === 'build') noah.face(1); }
+      if (!after) { noah = new Actor('noah', 735, 694, .9, -1, 'front'); if (k === 'build') noah.face(1); }
     },
     async enter(r) {
       if (r.kind === 'animal') {
@@ -535,7 +564,7 @@
     if (name === 'stone') {
       const g = thing(draw('stone')); lying.push(g);
       await tween(700, t => g.setAttribute('transform', `translate(1220 ${lerp(-140, 512, t * t)})`), t => t);
-      sfx('thud'); const f = $('frame');
+      sfx('thud'); const f = $('arkghost');
       await tween(500, t => f.setAttribute('transform', `translate(${Math.sin(t * 30) * 10 * (1 - t)} 0)`), t => t);
       await tween(900, t => g.setAttribute('transform', `translate(${lerp(1220, 860, t)} ${lerp(462, 640, t)}) rotate(${-t * 160}) translate(0 50)`));
       sfx('thud', .5);
@@ -548,16 +577,14 @@
       await tween(1300, t => g.setAttribute('transform', `translate(960 690) scale(${1 + t * .6} ${1 - t * .9})`));
       return setClouds(clouds + .08);
     }
-    const planks = [...document.querySelectorAll('#hull .plank')];
-    await Promise.all(planks.map((p, k) => wait(k * 230).then(() => tween(700, t => {
-      p.setAttribute('transform', `translate(${lerp(-1300, 0, t)} ${lerp(-120, 0, t)})`); p.setAttribute('opacity', Math.min(1, t * 3));
-    })).then(() => sfx('hammer'))));
-    await wait(200);
-    for (const id of ['hullparts', 'door']) show(id, 1);
-    doorOpen(-0.85);
-    const c = $('cabin'); c.setAttribute('opacity', 1);
-    await tween(700, t => c.setAttribute('transform', `translate(0 ${lerp(60, 0, t)})`));
-    show('ramp', 1); sfx('chime'); await noah.act('nod', 600);
+    for (let k = 1; k <= 6; k++) {                // six planks fly in, and the ark rises a sixth each time
+      const g = thing(draw('wood')), y = ARK.bottom - (k - .5) * ARK.h / 6;
+      await tween(420, t => g.setAttribute('transform', `translate(${lerp(-160, ARK.x + ARK.w / 2, t)} ${lerp(560, y, t) - Math.sin(t * Math.PI) * 120}) scale(.45)`));
+      g.remove(); sfx('hammer');
+      await tween(200, t => built((k - 1 + t) / 6));
+    }
+    doorOpen(-0.85); windows(0);
+    sfx('chime'); await noah.act('nod', 600);
   }
 
   // ---- the animals: two ways to be glad and two ways to be sad, one of each at random every time
@@ -599,9 +626,9 @@
     }
   }
   async function board(a, b) {                    // the two of them walk up the ramp and in
-    const go = async (x, delay) => { await wait(delay); await x.walk(700, 694, 700 + (x === b ? 500 : 0)); await x.walk(1042, 660, 1300, x.s * .55, 0); x.remove(); };
+    const go = async (x, delay) => { await wait(delay); await x.walk(860, 694, 900 + (x === b ? 500 : 0)); await x.walk(DOOR.x, DOOR.y, 900, x.s * .6, 0); x.remove(); };
     await Promise.all([go(a, 0), go(b, 250)]);
-    windows(document.querySelectorAll('#cabin .win.lit').length + 1); sfx('ding');
+    windows(document.querySelectorAll('#ark .win.lit').length + 1); sfx('ding');
   }
 
   // ---- 6:19, 7:9 two of every kind
@@ -653,15 +680,14 @@
   // ---- 7:16 the LORD shut him in
   async function door(name, right) {
     if (!right) {
-      await noah.walk(700, 694, 600); await noah.walk(960, 664, 900, noah.s * .9);
+      await noah.walk(860, 694, 700); await noah.walk(DOOR.x - 70, DOOR.y, 700, noah.s * .92);
       for (let k = 0; k < 2; k++) { await tween(260, t => doorOpen(-0.85 + Math.sin(t * Math.PI) * .25)); sfx('thud', .3); }
-      await noah.act('shake', 900); await noah.walk(700, 694, 800, .9); await noah.walk(640, 694, 400); noah.face(1);
+      await noah.act('shake', 900); await noah.walk(860, 694, 600, .9); await noah.walk(735, 694, 500); noah.face(1);
       return;
     }
-    await noah.walk(700, 694, 500);
-    await noah.walk(1042, 660, 1200, .5, 0); noah.remove(); noah = null;
+    await noah.walk(860, 694, 700);
+    await noah.walk(DOOR.x, DOOR.y, 900, .55, 0); noah.remove(); noah = null;
     sfx('shine'); await tween(700, t => show('beam', t));
-    await tween(500, t => show('ramp', 1 - t));
     await tween(900, t => doorOpen(lerp(-0.85, 1, t)));
     sfx('thunk'); windows(99);
     await tween(700, t => show('beam', 1 - t));
@@ -713,14 +739,14 @@
 
   // ---- 8:7, 8:11 the raven flew back and forth; the dove came back with an olive leaf
   async function birds(name, right) {
-    const roof = 330 + REST, b = new Actor(name, 1250, roof, .8, -1, 'fx');
+    const roof = ARK.y + 14 + REST, b = new Actor(name, ARK.x + ARK.w / 2, roof, .8, -1, 'fx');
     if (name === 'raven') {
       await b.fly([[760, 220], [1080, 150], [420, 250], [900, 190], [1250, roof]], 3600);
       pop('?', 1250, roof - 90); await b.act('shake', 900); b.remove(); return;
     }
     if (name === 'eagle') { await b.fly([[760, 130], [-220, -60]], 1800); pop('?', 620, 230); await wait(700); b.remove(); return; }
     await b.fly([[640, 210], [-220, 250]], 1700); await wait(500);
-    b.el.querySelector('.leaf').setAttribute('opacity', 1);
+    if (pic('dove')) b.el.querySelector('.sprite').innerHTML = image('dove', 'dove_leaf'); else b.el.querySelector('.leaf').setAttribute('opacity', 1);
     await b.fly([[560, 190], [1250, roof]], 2000);
     sfx('chime'); pop('♥', 1250, roof - 80); await b.act('nod', 700);
   }
@@ -728,7 +754,6 @@
   // ---- 8:16–19 out of the ark: this game's animals, two by two; 9:13 the rainbow
   async function comeOut() {
     sfx('thunk'); await tween(800, t => doorOpen(lerp(1, -0.85, t)));
-    await tween(500, t => show('ramp', t));
     // where each pair stands: one row for up to four pairs; more stand in two rows, every other pair further back on the hill
     const pairs = rounds.filter(x => x.kind === 'animal'), two = pairs.length > 4;
     const spot = k => {
@@ -737,16 +762,16 @@
       return back ? { x: 100 + j * 190, y: 620, s: .56 } : { x: 190 + j * 190, y: 684, s: .66 };
     };
     const at = pairs.map((_, k) => spot(k)), order = pairs.map((_, k) => k).sort((a, b) => at[a].y - at[b].y);   // the back row first, so it is drawn behind
-    const make = (name, s) => { const a = actor(name, 1042, s * .7, 660, -1); a.o = 0; a.place(); return a; };
+    const make = (name, s) => { const a = actor(name, DOOR.x, s * .7, DOOR.y, -1); a.o = 0; a.place(); return a; };
     const mates = [], firsts = [];
     order.forEach(k => { mates[k] = make(pairs[k].mate, at[k].s * .85); });
     order.forEach(k => { firsts[k] = make(pairs[k].animal, at[k].s); });
-    noah = new Actor('noah', 1042, 660, .45, -1, 'front'); noah.o = 0; noah.place();
+    noah = new Actor('noah', DOOR.x, DOOR.y, .5, -1, 'front'); noah.o = 0; noah.place();
     const walkOut = async (a, x, y, delay) => {
       await wait(delay); const s = a.s / .7;
-      await a.walk(700, 694, 800, s, 1); await a.walk(x, y, 900); a.face(1);
+      await a.walk(860, 694, 800, s, 1); await a.walk(x, y, 900); a.face(1);
     };
-    const n = (async () => { await wait(pairs.length * 300 + 200); await noah.walk(700, 694, 900, .9, 1); await noah.walk(712, 694, 200); noah.face(-1); })();
+    const n = (async () => { await wait(pairs.length * 300 + 200); await noah.walk(860, 694, 900, .9, 1); await noah.walk(740, 694, 500); noah.face(-1); })();
     await Promise.all(pairs.map((p, k) => Promise.all([walkOut(firsts[k], at[k].x, at[k].y, k * 300), walkOut(mates[k], at[k].x - 60 * at[k].s / .66, at[k].y - 12, k * 300 + 150)])));
     await n;
     out = firsts.concat(mates);
