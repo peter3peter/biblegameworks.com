@@ -186,6 +186,7 @@ footer p { margin: 0 0 6px; }
 
 /* the story of Joseph (joseph.py): a picture beside its verses */
 .scene-card { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 26px; align-items: start; margin: 24px 0 34px; }
+.story-hero { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 6px 0 var(--side), 0 0 0 1px var(--line); margin: 6px 0 22px; }
 .scene-card img { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 6px 0 var(--side), 0 0 0 1px var(--line); }
 .scene-card h3 { margin: 0 0 8px; color: var(--red); }
 .scene-card blockquote { color: var(--ink); margin: 0; }
