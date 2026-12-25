@@ -1,4 +1,4 @@
-window.SCENE_IMG = {"ark":[1400,621],"ark_door":[150,260],"bear":[720,435],"bg_land":[1600,900],"camel":[720,593],"chicken":[720,657],"cow":[720,513],"deer":[698,720],"dog":[720,537],"donkey":[720,677],"dove":[720,675],"dove_leaf":[720,537],"eagle":[720,493],"elephant":[720,505],"f_banana":[480,375],"f_bone":[480,327],"f_bug":[480,335],"f_carrot":[477,480],"f_fish":[480,219],"f_grain":[360,480],"f_hay":[480,268],"f_leaves":[480,322],"f_meat":[480,345],"fox":[720,476],"frog":[720,602],"giraffe":[454,720],"goat":[720,638],"h_desert":[480,320],"h_farm":[480,320],"h_forest":[480,320],"h_ice":[480,320],"h_pond":[480,320],"h_savanna":[480,320],"h_sea":[480,320],"horse":[720,538],"ice":[480,478],"light":[480,479],"lion":[720,513],"lioness":[720,478],"moon":[433,480],"mountain":[480,311],"mountain_top":[1200,409],"mouse":[720,361],"noah":[424,720],"penguin":[397,720],"rabbit":[678,720],"rainbow":[480,241],"raven":[720,532],"rhino":[720,473],"seabed":[480,480],"sheep":[720,557],"star":[480,469],"stone":[480,353],"tiger":[720,470],"wood":[480,206],"zebra":[720,625]};
+window.SCENE_IMG = {"ark":[1386,619],"ark_door":[132,200],"bear":[720,462],"bg_land":[1600,900],"camel":[720,576],"chicken":[608,720],"cow":[720,510],"deer":[634,720],"dog":[720,534],"donkey":[720,657],"dove":[720,712],"dove_leaf":[720,618],"eagle":[720,582],"elephant":[720,517],"f_banana":[480,454],"f_bone":[480,190],"f_bug":[472,480],"f_carrot":[408,480],"f_fish":[480,205],"f_grain":[329,480],"f_hay":[480,338],"f_leaves":[480,330],"f_meat":[480,297],"fox":[720,500],"frog":[720,502],"giraffe":[440,720],"goat":[720,630],"h_desert":[480,320],"h_farm":[480,320],"h_forest":[480,320],"h_ice":[480,320],"h_pond":[480,320],"h_savanna":[480,320],"h_sea":[480,320],"horse":[720,567],"ice":[463,480],"light":[470,480],"lion":[720,500],"lioness":[720,451],"moon":[438,480],"mountain":[480,253],"mountain_top":[1200,313],"mouse":[720,449],"noah":[330,720],"penguin":[472,720],"rabbit":[632,720],"rainbow":[480,259],"raven":[720,626],"rhino":[720,431],"seabed":[480,320],"sheep":[720,557],"star":[480,468],"stone":[480,417],"tiger":[720,463],"wood":[480,236],"zebra":[720,610]};
 // 挪亚方舟的场景和动画。图是 codex 画的（games/noah/img/*.webp，2026-12-23 用户定的这一版；art/convert.py 从草稿转来），
 // 没有图的（日历、雨、水、彩虹、光）仍用 SVG 代码画；ART 里的画法也留着，图缺了就用它。造方舟 → 动物进方舟（每局随机几种动物、几种问法）→ 关门 → 四十天大雨 → 停在山上 → 鸽子 → 彩虹。
 // engine/game.js 调用 window.SCENE：
@@ -307,9 +307,10 @@ window.SCENE_IMG = {"ark":[1400,621],"ark_door":[150,260],"bear":[720,435],"bg_l
       (ROUND.has(file) ? ' style="clip-path: inset(0 round 7%)"' : '') + '/>';
   }
   // where the head is on each picture (share of its width and height, facing right): the food goes there, the thought bubble starts there
+  // (checked on the redrawn pictures of 2026-12-25)
   const HEAD = { lion: [.86, .25], lioness: [.88, .2], elephant: [.84, .3], giraffe: [.86, .08], camel: [.88, .1], penguin: [.7, .15],
-    zebra: [.88, .12], horse: [.88, .12], sheep: [.86, .25], bear: [.9, .25], cow: [.9, .25], donkey: [.86, .14], goat: [.86, .16],
-    deer: [.84, .34], rabbit: [.78, .32], frog: [.8, .22], dog: [.9, .2], fox: [.9, .3], chicken: [.85, .2], noah: [.62, .16] };
+    zebra: [.9, .22], horse: [.9, .2], sheep: [.86, .25], bear: [.9, .25], cow: [.9, .25], donkey: [.9, .3], goat: [.88, .24],
+    deer: [.84, .34], rabbit: [.86, .45], frog: [.8, .22], dog: [.9, .2], fox: [.9, .3], chicken: [.85, .2], noah: [.52, .12] };
 
   const draw = name => pic(name) ? `<g class="bob"><g class="sprite">${image(name)}</g></g>` : ART[name].draw();
   const ICON = name => {
@@ -320,9 +321,11 @@ window.SCENE_IMG = {"ark":[1400,621],"ark_door":[150,260],"bear":[720,435],"bg_l
 
   // ---------------------------------------------------------------- the scene
   const SCENE_DEFS = `<defs><radialGradient id="glow"><stop offset="0" stop-color="#fffbe0" stop-opacity="1"/><stop offset="1" stop-color="#ffe58a" stop-opacity="0"/></radialGradient></defs>`;
-  // the ark picture (1400×621) in the scene; its door (cut out as ark_door) and the six windows, in the picture's pixels
-  const ARK = { x: 885, y: 395, k: .5, w: 700, h: 310.5, bottom: 706 }, WINS = [283, 454, 623, 792, 962, 1132];
-  const DOOR = { x: 1006, y: 690 };      // where the animals go in and come out, in the scene
+  // the ark picture in the scene; its door (cut out as ark_door by art/convert.py) and the six windows, in the picture's pixels,
+  // measured on the redrawn ark of 2026-12-25 (1386×619): measure again when the ark picture changes
+  const [AW, AH] = IMG.ark, ARK = { x: 885, y: 395, k: .5, w: AW * .5, h: AH * .5, bottom: Math.round(395 + AH * .5) };
+  const WINS = [330, 476, 621, 763, 908, 1053], PANE = { y: 205, w: 54, h: 63 }, HINGE = 282;
+  const DOOR = { x: 1058, y: 690 };      // where the animals go in and come out, in the scene (under the door)
   const cloud = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">` + [[0, 0, 60], [60, -24, 70], [130, 0, 58], [70, 24, 56], [-50, 18, 44], [180, 22, 44]].map(([cx, cy, r]) =>
     `<circle cx="${cx}" cy="${cy}" r="${r}"/>`).join('') + '</g>';
   const RAINBOW = ['#e2483d', '#f39a2b', '#f4d03f', '#5fb04a', '#3a86d6', '#7b4fc0'];
@@ -340,15 +343,15 @@ window.SCENE_IMG = {"ark":[1400,621],"ark_door":[150,260],"bear":[720,435],"bg_l
 <g id="hills"></g>
 <g id="clouds" fill="#dfe5ec">${cloud(80, 120, 1.2)}${cloud(520, 80, 1)}${cloud(900, 150, 1.3)}${cloud(1300, 90, 1.1)}${cloud(300, 220, .9)}${cloud(1150, 230, .8)}</g>
 <rect id="gloom" width="1600" height="900" fill="#1e2640" opacity="0"/>
-<g id="mountain" opacity="0"><image href="${IMGDIR}mountain_top.webp" x="${ARK.x + ARK.w / 2 - 560}" y="${ARK.bottom - 18}" width="1120" height="${1120 * 409 / 1200}"/></g>
+<g id="mountain" opacity="0"><image href="${IMGDIR}mountain_top.webp" x="${ARK.x + ARK.w / 2 - 560}" y="${ARK.bottom - 18}" width="1120" height="${1120 * IMG.mountain_top[1] / IMG.mountain_top[0]}"/></g>
 <g id="land"></g>
 <g id="arkpos"><g id="ark">
  <g id="arkghost" opacity=".3" style="filter: grayscale(1) brightness(1.2)"><image href="${IMGDIR}ark.webp" x="${ARK.x}" y="${ARK.y}" width="${ARK.w}" height="${ARK.h}"/></g>
  <g id="arkbuilt" clip-path="url(#arkclip)"><g transform="translate(${ARK.x} ${ARK.y}) scale(${ARK.k})">
-  <image href="${IMGDIR}ark.webp" width="1400" height="621"/>
-  ${WINS.map(c => `<g class="win"><circle cx="${c}" cy="213" r="74" fill="url(#winglow)" class="halo"/><rect x="${c - 33}" y="178" width="66" height="70" rx="6" fill="transparent" class="pane"/></g>`).join('')}
-  <path id="doorway" d="M174 590 V412 A69 69 0 0 1 312 412 V590 Z" fill="#26150a"/>
-  <g id="door"><image href="${IMGDIR}ark_door.webp" x="168" y="334" width="150" height="260"/></g>
+  <image href="${IMGDIR}ark.webp" width="${AW}" height="${AH}"/>
+  ${WINS.map(c => `<g class="win"><circle cx="${c}" cy="${PANE.y + PANE.h / 2}" r="66" fill="url(#winglow)" class="halo"/><rect x="${c - PANE.w / 2}" y="${PANE.y}" width="${PANE.w}" height="${PANE.h}" rx="4" fill="transparent" class="pane"/></g>`).join('')}
+  <path id="doorway" d="M285 600 V472 A61 61 0 0 1 407 472 V600 Z" fill="#26150a"/>
+  <g id="door"><image href="${IMGDIR}ark_door.webp" x="280" y="405" width="${IMG.ark_door[0]}" height="${IMG.ark_door[1]}"/></g>
  </g></g>
  <g id="ramp"></g>
 </g></g>
@@ -357,7 +360,7 @@ window.SCENE_IMG = {"ark":[1400,621],"ark_door":[150,260],"bear":[720,435],"bg_l
 <g id="water" transform="translate(0 1000)"><g class="waves">
  <path d="M-400 0 ${'q100 -26 200 0 t200 0 '.repeat(12)}V1000 H-400 Z" fill="#3b7cc2" fill-opacity=".94" stroke="#1f5a99" stroke-width="5"/>
  <path d="M-300 34 ${'q100 -16 200 0 t200 0 '.repeat(12)}" fill="none" stroke="#9cc9f0" stroke-width="6" opacity=".6"/></g></g>
-<polygon id="beam" points="1150,-40 1290,-40 1062,692 948,692" fill="url(#beamg)" opacity="0"/>
+<polygon id="beam" points="1202,-40 1342,-40 1114,692 1000,692" fill="url(#beamg)" opacity="0"/>
 <g id="rain" opacity="0">${Array.from({ length: 110 }, (_, k) => {
   const x = (k * 151) % 1640 - 20, d = ((k * 37) % 100) / 100;
   return `<line x1="${x}" y1="-40" x2="${x - 10}" y2="0" stroke="#d7e8ff" stroke-width="4" stroke-linecap="round" style="animation-delay:-${d}s"/>`;
@@ -449,14 +452,15 @@ window.SCENE_IMG = {"ark":[1400,621],"ark_door":[150,260],"bear":[720,435],"bg_l
   }
   const show = (id, on) => $(id).setAttribute('opacity', typeof on === 'number' ? on : on ? 1 : 0);
   function doorOpen(s) {      // 1 shut; below 0 swung open to the left (the hinge is the door's left edge)
-    $('door').setAttribute('transform', `translate(174 0) scale(${s} 1) translate(-174 0)`); show('doorway', s < .98);
+    $('door').setAttribute('transform', `translate(${HINGE} 0) scale(${s} 1) translate(${-HINGE} 0)`); show('doorway', s < .98);
   }
   function built(p) {        // 0 only the faint outline of the ark, 1 built; in between it rises from the keel
     $('arkcut').setAttribute('y', ARK.bottom - (ARK.bottom - ARK.y + 8) * p); show('arkghost', p < 1 ? .3 : 0);
   }
   function windows(n) { document.querySelectorAll('#ark .win').forEach((w, k) => w.classList.toggle('lit', k < n)); }
   function rain(on) { $('rain').classList.toggle('on', on); show('rain', on); }
-  const FLOAT = -232, REST = -90, HIGH = 440, LOW = 700;   // ark when floating / resting on the mountain; water high (over every hill) / gone down
+  // ark when floating / resting on the mountain; water high (over every hill: the highest of the redrawn background is at y 394) / gone down
+  const FLOAT = -262, REST = -90, HIGH = 385, LOW = 700;
   function mountainAt(y) { $('mountain').setAttribute('transform', `translate(0 ${y})`); }
   function setWater(y) { $('water').setAttribute('transform', `translate(0 ${y})`); }
   function arkAt(y, r = 0) { $('arkpos').setAttribute('transform', `translate(0 ${y}) rotate(${r} 1250 600)`); }
